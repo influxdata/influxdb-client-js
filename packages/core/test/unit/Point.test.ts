@@ -153,6 +153,33 @@ describe('Point', () => {
     expect(() => new Point().intField('a', -Infinity)).throws()
     expect(() => new Point().intField('a', -9223372036854776e3)).throws()
     expect(() => new Point().intField('a', 9223372036854776e3)).throws()
+    expect(() => new Point().intField('a', '-9223372036854775809')).throws()
+    expect(() => new Point().intField('a', '9223372036854775808')).throws()
+    expect(() =>
+      new Point().intField('a', BigInt('-9223372036854775809'))
+    ).throws()
+    expect(() =>
+      new Point().intField('a', BigInt('9223372036854775808'))
+    ).throws()
+  })
+  it('preserves exact int64 values supplied as strings or bigints', () => {
+    for (const decimal of [
+      '9007199254740993',
+      '9223372036854775807',
+      '-9223372036854775808',
+    ]) {
+      for (const value of [decimal, BigInt(decimal)]) {
+        expect(
+          new Point('m').intField('i', value).timestamp('').toLineProtocol()
+        ).equals(`m i=${decimal}i`)
+      }
+    }
+  })
+  it('normalizes signed decimal strings without rounding', () => {
+    const point = new Point('m').timestamp('')
+    point.intField('i', ' +009007199254740993 ')
+    point.intField('zero', '-000')
+    expect(point.toLineProtocol()).equals('m i=9007199254740993i,zero=0i')
   })
   it('throws when invalid uintField is supplied', () => {
     expect(() => new Point().uintField('a', NaN)).throws()

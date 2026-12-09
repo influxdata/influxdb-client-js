@@ -82,7 +82,25 @@ export class Point {
     if (typeof value === 'number') {
       val = value
     } else {
-      val = parseInt(String(value))
+      const strVal = String(value)
+      const match = /^([+-]?)(\d+)$/.exec(strVal.trim())
+      if (match) {
+        const negative = match[1] === '-'
+        const digits = match[2].replace(/^0+(?=\d)/, '')
+        const max = negative ? '9223372036854775808' : '9223372036854775807'
+        if (
+          digits.length > max.length ||
+          (digits.length === max.length && digits > max)
+        ) {
+          throw new Error(
+            `invalid integer value for field '${name}': '${value}'!`
+          )
+        }
+        this.fields[name] = `${negative && digits !== '0' ? '-' : ''}${digits}i`
+        return this
+      }
+      // Preserve the existing parseInt behavior for non-integer inputs.
+      val = parseInt(strVal)
     }
     if (isNaN(val) || val <= -9223372036854776e3 || val >= 9223372036854776e3) {
       throw new Error(`invalid integer value for field '${name}': '${value}'!`)
