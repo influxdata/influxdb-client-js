@@ -1,5 +1,9 @@
 ## 1.36.0 [unreleased]
 
+### Bug Fixes
+
+1. [#1275](https://github.com/influxdata/influxdb-client-js/issues/1275): Preserve the full signed 64-bit range in `Point.intField` for decimal strings and bigints.
+
 ### Documentation
 
 1. [#1208](https://github.com/influxdata/influxdb-client-js/pull/1208): Update documentation to require Node.js v22+ for development.
