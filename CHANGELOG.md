@@ -3,6 +3,7 @@
 ### Documentation
 
 1. [#1208](https://github.com/influxdata/influxdb-client-js/pull/1208): Update documentation to require Node.js v22+ for development.
+1. [#678](https://github.com/influxdata/influxdb-client-js/issues/678): Show how to query and read multiple named Flux results in one request.
 
 ### CI
 

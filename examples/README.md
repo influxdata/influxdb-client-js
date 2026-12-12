@@ -14,6 +14,8 @@ This directory contains javascript and typescript examples for node.js, browser,
     Query InfluxDB with [Flux](https://docs.influxdata.com/influxdb/latest/get-started/).
   - [queryWithParams.mjs](./queryWithParams.mjs)
     Supply parameters to a [Flux](https://docs.influxdata.com/influxdb/latest/get-started/) query.
+  - [queryMultipleResults.mjs](./queryMultipleResults.mjs)
+    Return minimum and maximum temperatures in one request and distinguish the results by their [yield names](https://docs.influxdata.com/flux/v0/stdlib/universe/yield/).
   - [ping.mjs](./ping.mjs)
     Check status of InfluxDB server.
   - [createBucket.mjs](./createBucket.mjs)
