@@ -37,6 +37,71 @@ describe('errors', () => {
     expect(new RequestTimedOutError().message).is.not.empty
     expect(new AbortError().message).is.not.empty
   })
+  describe('HttpError message', () => {
+    const jsonError = (body: string): HttpError =>
+      new HttpError(400, 'Bad Request', body, undefined, 'application/json')
+    const statusAndBody = (body: string): string => `400 Bad Request : ${body}`
+    it('is taken from the json message property', () => {
+      const error = jsonError('{"code":"invalid","message":"mymsg"}')
+      expect(error.message).equals('mymsg')
+      expect(error.code).equals('invalid')
+      expect(error.json).deep.equals({code: 'invalid', message: 'mymsg'})
+    })
+    it('is taken from a string json error property', () => {
+      const error = jsonError('{"error":"database not found"}')
+      expect(error.message).equals('database not found')
+      expect(error.code).is.undefined
+      expect(error.json).deep.equals({error: 'database not found'})
+    })
+    it('prefers the json message property over the error property', () => {
+      expect(jsonError('{"message":"mymsg","error":"myerr"}').message).equals(
+        'mymsg'
+      )
+    })
+    it('is taken from the json error property when message is empty', () => {
+      expect(jsonError('{"message":"","error":"myerr"}').message).equals(
+        'myerr'
+      )
+    })
+    it('is the status and body when the json error property is not a string', () => {
+      const bodies = [
+        '{"error":{"message":"denied"}}',
+        '{"error":["denied"]}',
+        '{"error":123}',
+        '{"error":null}',
+        '{"error":""}',
+        '{"error":true}',
+        '{"code":"invalid"}',
+        'null',
+        '"just a string"',
+        '[{"error":"denied"}]',
+      ]
+      bodies.forEach((body) => {
+        const error = jsonError(body)
+        expect(error.message, body).equals(statusAndBody(body))
+        expect(error.message, body).is.a('string')
+      })
+    })
+    it('is the status and body when the body is not a json', () => {
+      const body = '{"error":"denied"'
+      expect(jsonError(body).message).equals(statusAndBody(body))
+      expect(
+        new HttpError(400, 'Bad Request', body, undefined, 'text/plain').message
+      ).equals(statusAndBody(body))
+    })
+    it('is the supplied message when available', () => {
+      expect(
+        new HttpError(
+          400,
+          'Bad Request',
+          '{"error":"denied"}',
+          undefined,
+          'application/json',
+          'supplied'
+        ).message
+      ).equals('supplied')
+    })
+  })
   describe('HttpError Headers Property is defined', () => {
     expect(
       new HttpError(200, 'OK', 'body', '10', 'text/plain', 'message', {

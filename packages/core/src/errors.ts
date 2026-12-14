@@ -80,6 +80,12 @@ export class HttpError extends Error implements RetriableDecision {
         try {
           this.json = JSON.parse(body)
           this.message = this.json.message
+          // InfluxDB 1.x and its /api/v2 forward-compatibility endpoints
+          // return errors as {"error": "..."}. Use it only when it is a string,
+          // so that an object value never replaces the status-and-body message.
+          if (!this.message && typeof this.json?.error === 'string') {
+            this.message = this.json.error
+          }
           this.code = this.json.code
         } catch (_e) {
           // silently ignore, body string is still available
