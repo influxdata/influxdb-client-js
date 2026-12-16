@@ -234,6 +234,24 @@ export function fluxExpression(value: any): FluxParameterLike {
 }
 
 /**
+ * Checks if the supplied bigint value fits into a [flux integer](https://docs.influxdata.com/flux/latest/data-types/basic/int/).
+ * @param value - bigint value
+ * @returns true if the value is within the flux integer bounds
+ */
+function isFluxInteger(value: any): boolean {
+  // Min value: -9223372036854775808
+  // Max value: 9223372036854775807
+  // "9223372036854775807".length === 19
+  // a bigint is printed as a canonical decimal string, compare it with the bounds
+  const strVal = String(value)
+  const negative = strVal.startsWith('-')
+  const val = negative ? strVal.substring(1) : strVal
+  if (val.length < 19) return true
+  if (val.length > 19) return false
+  return val <= (negative ? '9223372036854775808' : '9223372036854775807')
+}
+
+/**
  * Escapes content of the supplied parameter so that it can be safely embedded into flux query.
  * @param value - parameter value
  * @returns sanitized flux value or an empty string if it cannot be converted
@@ -263,6 +281,10 @@ export function toFluxValue(value: any): string {
       return `[${value.map(toFluxValue).join(',')}]`
     }
   } else if (typeof value === 'bigint') {
+    if (isFluxInteger(value)) {
+      return sanitizeInteger(value)
+    }
+    // out of flux integer bounds, fall back to a flux float literal
     return `${value}.0`
   }
   // use toString value for unrecognized object, symbol

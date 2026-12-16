@@ -133,6 +133,26 @@ describe('Flux Values', () => {
       {value: [], flux: '[]'},
       {value: ['a"$d'], flux: '["a\\"$d"]'},
       {value: Symbol('thisSym'), flux: `"${Symbol('thisSym').toString()}"`},
+      {value: BigInt('0'), flux: '0'},
+      {value: BigInt('123'), flux: '123'},
+      {value: BigInt('-123'), flux: '-123'},
+      {value: BigInt('9007199254740993'), flux: '9007199254740993'},
+      {
+        value: BigInt('9223372036854775807'),
+        flux: '9223372036854775807',
+      },
+      {
+        value: BigInt('-9223372036854775808'),
+        flux: '-9223372036854775808',
+      },
+      {
+        value: BigInt('9223372036854775808'),
+        flux: '9223372036854775808.0',
+      },
+      {
+        value: BigInt('-9223372036854775809'),
+        flux: '-9223372036854775809.0',
+      },
       {
         value: BigInt('123456789123456789123456789'),
         flux: '123456789123456789123456789.0',
@@ -244,6 +264,29 @@ describe('Flux Tagged Template', () => {
       {
         value: flux`${Symbol('thisSym')}`,
         flux: `"${Symbol('thisSym').toString()}"`,
+      },
+      {value: flux`${BigInt('0')}`, flux: '0'},
+      {value: flux`${BigInt('123')}`, flux: '123'},
+      {value: flux`${BigInt('-123')}`, flux: '-123'},
+      {
+        value: flux`${BigInt('9007199254740993')}`,
+        flux: '9007199254740993',
+      },
+      {
+        value: flux`${BigInt('9223372036854775807')}`,
+        flux: '9223372036854775807',
+      },
+      {
+        value: flux`${BigInt('-9223372036854775808')}`,
+        flux: '-9223372036854775808',
+      },
+      {
+        value: flux`${BigInt('9223372036854775808')}`,
+        flux: '9223372036854775808.0',
+      },
+      {
+        value: flux`${BigInt('-9223372036854775809')}`,
+        flux: '-9223372036854775809.0',
       },
       {
         value: flux`${BigInt('123456789123456789123456789')}`,

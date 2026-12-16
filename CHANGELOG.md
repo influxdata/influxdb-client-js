@@ -1,5 +1,9 @@
 ## 1.36.0 [unreleased]
 
+### Bug Fixes
+
+1. Sanitize `bigint` values that fit into a flux integer as flux integer literals in `toFluxValue` and the `flux` tagged template.
+
 ### Documentation
 
 1. [#1208](https://github.com/influxdata/influxdb-client-js/pull/1208): Update documentation to require Node.js v22+ for development.
